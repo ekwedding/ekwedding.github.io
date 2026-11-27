@@ -236,6 +236,13 @@ footer p{margin:0;font:italic 300 26px var(--didot)}footer .s i{font:400 .55em v
 .play p{margin:0 auto 18px;max-width:30ch;font:400 22px/1.35 var(--didot)}
 .play .gl{display:inline-flex;align-items:center;height:54px;padding:0 30px;border-radius:999px;border:1px solid var(--wine);color:var(--wine);text-decoration:none;font:600 12px var(--sans);letter-spacing:.24em;text-transform:uppercase;transition:background .35s,color .35s}
 .play .gl:hover{background:var(--wine);color:var(--ivory)}
+@media (prefers-reduced-motion:no-preference){
+.send,.gl,#go,.chip,.place a,#sb{transition:transform .3s cubic-bezier(.2,.9,.25,1.25),background .3s,color .3s}
+.send:active,.gl:active,#go:active,.chip:active,.place a:active,#sb:active{transform:scale(.95)}
+.send,.gl,#go{position:relative;overflow:hidden;isolation:isolate}
+.send::after,.gl::after,#go::after{content:"";position:absolute;inset:-2px;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 48%,transparent 66%);transform:translateX(-130%);animation:ekshine 5.5s cubic-bezier(.6,0,.2,1) infinite 2.5s;pointer-events:none}
+@keyframes ekshine{0%,74%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+}
 </style>
 </head>
 <body class="locked">
@@ -394,7 +401,7 @@ footer p{margin:0;font:italic 300 26px var(--didot)}footer .s i{font:400 .55em v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script type="module">
-import {CONTENT,T} from "./strings.js?v=20261119c";
+import {CONTENT,T} from "./strings.js?v=20261126a";
 /* ---------- language: from the link, the guest's last choice, or the phone ---------- */
 const LANGS=["el","en","de","ro"];
 let lang=new URLSearchParams(location.search).get("lang");
@@ -558,12 +565,32 @@ gsap.from("footer p,footer .s",{opacity:0,y:20,stagger:.15,duration:1.2,ease:E,s
 /* the bars over the page take the colour of whatever is under them */
 [".date",".rsvp"].forEach(sel=>{ScrollTrigger.create({trigger:sel,start:"top 7%",end:"bottom 7%",toggleClass:{targets:"body",className:"tdark"}});ScrollTrigger.create({trigger:sel,start:"top 93%",end:"bottom 93%",toggleClass:{targets:"body",className:"cdark"}})});
 gsap.utils.toArray(".facts h2,.gift h2,.wish h2").forEach(h=>gsap.from(h.querySelectorAll(".ch>span"),{yPercent:115,rotate:6,stagger:.03,duration:1.3,ease:E,scrollTrigger:{trigger:h,start:"top 85%"}}));
-gsap.utils.toArray(".rows div,.gi,.wish form>*,.gift .lead,.wish .lead").forEach(el=>gsap.from(el,{opacity:0,y:24,duration:1.1,ease:E,scrollTrigger:{trigger:el,start:"top 90%"}}));
+gsap.utils.toArray(".wish form>*,.gift .lead,.wish .lead").forEach(el=>gsap.from(el,{opacity:0,y:24,duration:1.1,ease:E,scrollTrigger:{trigger:el,start:"top 90%"}}));
 /* ---------- chapters and progress ---------- */
 gsap.to("#chap .bar i",{scaleX:1,ease:"none",scrollTrigger:{trigger:"main",start:"top top",end:"bottom bottom",scrub:.3}});
 const marks=[["#hero",0],["#date",1],["#day",2],["#rsvp",3]];
 marks.forEach(([s,i])=>ScrollTrigger.create({trigger:s,start:"top 55%",end:"bottom 55%",onToggle:self=>{if(self.isActive)document.querySelectorAll("#chap a").forEach(a=>a.classList.toggle("cur",+a.dataset.c===i))}}));
 document.querySelector('#chap a[data-c="0"]').classList.add("cur");
+/* ---------- the motion layer: only transform, opacity and clip ever move here, never the layout, so typing, the keyboard and the pinned date are untouched ---------- */
+if(!reduce){
+ /* the headings lean with the speed of the scroll, then settle */
+ {const hs=gsap.utils.toArray("main h2"),q=hs.map(h=>gsap.quickTo(h,"skewY",{duration:.7,ease:"power3"}));let last=0;
+  ScrollTrigger.create({start:0,end:"max",onUpdate:st=>{if(typing())return;const s=gsap.utils.clamp(-4,4,-st.getVelocity()/320);if(Math.abs(s-last)<.08)return;last=s;q.forEach(f=>f(s))}});
+  ScrollTrigger.addEventListener("scrollEnd",()=>{last=0;q.forEach(f=>f(0))})}
+ /* the crest breathes once the names are in */
+ gsap.to(".hero .crest",{scale:1.03,duration:3.4,ease:"sine.inOut",yoyo:true,repeat:-1,delay:3});
+ /* the small labels open their letters */
+ gsap.utils.toArray(".rsvp .k").forEach(k=>gsap.from(k,{letterSpacing:"0.9em",opacity:0,duration:1.6,ease:E,scrollTrigger:{trigger:k,start:"top 88%"}}));
+ /* the venue name floats a little slower than the page */
+ gsap.fromTo(".place b",{y:26},{y:-10,ease:"none",scrollTrigger:{trigger:".place",start:"top bottom",end:"bottom top",scrub:true}});
+ /* the way to the game tips forward in 3D as it arrives */
+ gsap.from(".play",{rotateX:30,transformPerspective:900,transformOrigin:"50% 100%",y:70,opacity:0,ease:"none",scrollTrigger:{trigger:".play",start:"top 100%",end:"top 62%",scrub:1}});
+ /* new things in the reply (names found, the party, the answer) rise in one after another */
+ const pop=n=>gsap.from(n,{opacity:0,y:14,scale:.97,duration:.6,ease:"back.out(1.6)",stagger:.05,clearProps:"transform,opacity"});
+ ["#who","#seat","#have","#party","#gifts"].forEach(id=>{const el=document.querySelector(id);if(!el)return;new MutationObserver(ms=>{const add=[];ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)add.push(...(n.matches(".chips")?n.children:[n]))}));if(add.length)pop(add)}).observe(el,{childList:true})});
+}
+/* info, menu and gifts are written after this script part runs: their lines are wiped in behind a mask once they exist */
+setTimeout(()=>{gsap.utils.toArray(".rows div,.gi").forEach(el=>gsap.fromTo(el,{clipPath:"inset(0 0 100% 0)",y:26,opacity:0},{clipPath:"inset(0 0 0% 0)",y:0,opacity:1,duration:1.2,ease:E,scrollTrigger:{trigger:el,start:"top 92%"}}));if(!typing())ScrollTrigger.refresh()},0);
 if(reduce){gsap.globalTimeline.timeScale(20)}
 
 if(again){document.getElementById("open").remove();document.body.classList.remove("locked");heroIn();ScrollTrigger.refresh()}

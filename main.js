@@ -26,7 +26,7 @@ import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
 import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
 import {RGBELoader} from "three/addons/loaders/RGBELoader.js";
 import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
-import {CONTENT,T} from "./strings.js?v=20261116q";
+import {CONTENT,T} from "./strings.js?v=20261126a";
 
 const $=s=>document.querySelector(s);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -130,7 +130,8 @@ let toastT=0;function toast(s,ms=4200){const t=$("#toast");t.textContent=s;t.cla
 
 /* ---------- quest cards ---------- */
 let cardFn=null;
-function openCard(where,title,body,bind){const c=$("#card");c.scrollTop=0;$("#cardW").textContent=where;$("#cardH").textContent=title;$("#cardB").innerHTML=body;
+function openCard(where,title,body,bind){const c=$("#card"),fresh=c.classList.contains("shut")||$("#cardH").textContent!==title;c.scrollTop=0;$("#cardW").textContent=where;$("#cardH").textContent=title;$("#cardB").innerHTML=body;
+  /* a card that opens (not one that only refreshes) brings its contents in one after another */if(fresh){c.classList.remove("in");void c.offsetWidth;c.classList.add("in")}
   c.classList.remove("shut");document.body.classList.add("cardopen");if(room)roomFocus(0);if(bind)bind();c.querySelectorAll("form").forEach(f=>f.addEventListener("submit",()=>{const b=f.querySelector("button[type=submit]");if(b&&f.checkValidity()){b.disabled=true;b.style.opacity=.6;setTimeout(()=>{b.disabled=false;b.style.opacity=""},2500)}}));if(state.guest)["nm","vn","wn","hName"].forEach(id=>{const f=document.getElementById(id);if(f){f.value=state.guest;f.readOnly=true}})}
 let cardStop=null;
 function closeCard(){if(nameGate)return;if(cardStop){cardStop();cardStop=null}const yf=$("#cardB iframe,#cardB video.prop");if(yf){const wasYt=yf.tagName==="IFRAME";yf.remove();if(wasYt)setTimeout(soundscape,50)}$("#card").classList.add("shut");document.body.classList.remove("cardopen");if(room)roomZoomT=ROOM_FAR;if(posing)endPose();cardFn=null;if(P&&P.lock>=59&&P.lock<=60.5&&selfieCam>0){selfieCam=0;[P,N].forEach(e=>e.lock=0)}}

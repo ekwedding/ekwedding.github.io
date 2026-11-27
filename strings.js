@@ -88,7 +88,7 @@ en:{when:"Friday",koropi:"Koropi",playG:"Play as",playB:"Play as",loading:"Loadi
  dateH:"Friday 20 August 2027",dateP:"Our wedding in Koropi. One tap adds everything to your calendar: time, place, schedule and a reminder a week before.",
  addCal:"Add to calendar",gcal:"Google Calendar",maps:"Map",rsvpH:"Will you come?",yourName:"Your name",yes:"Yes, I'll be there",no:"Sadly not",guests:"How many people",send:"Send",thanks:"Thank you! We got it.",thanksLocal:"Thank you! Saved on this device (demo version).",
  sched:{arrive:"Welcome",ceremony:"Ceremony",dinner:"Dinner",party:"Party"},
- storyH:"How we got here",storyT:["We met in a shop in Thiva.","Then we lived together in Athens.","Kypseli, our neighbourhood in Athens.","Frankfurt taught us winter.","In Stuttgart we made a home."],
+ storyH:"How we got here",storyT:["We met in a shop in Thebes.","Then we lived together in Athens.","Kypseli, our neighbourhood in Athens.","Frankfurt taught us winter.","In Stuttgart we made a home."],
  blessH:"The priest's blessing",blessP:"“Live long and grow old together, with love and health. And may all of you who came always be well.” The ceremony begins at 19:30.",blessBtn:"Receive the blessing",
  danceH:"The dance floor is yours",danceP:"Our friends are already dancing.",danceBtn:"Dance!",
  wishH:"Send us your wishes",wishP:"Write whatever you like. We'll read them after the wedding.",wishText:"Your wish",
