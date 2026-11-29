@@ -26,7 +26,7 @@ import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
 import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
 import {RGBELoader} from "three/addons/loaders/RGBELoader.js";
 import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
-import {CONTENT,T} from "./strings.js?v=20261126a";
+import {CONTENT,T} from "./strings.js?v=20261129a";
 
 const $=s=>document.querySelector(s);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -130,7 +130,7 @@ let toastT=0;function toast(s,ms=4200){const t=$("#toast");t.textContent=s;t.cla
 
 /* ---------- quest cards ---------- */
 let cardFn=null;
-function openCard(where,title,body,bind){const c=$("#card"),fresh=c.classList.contains("shut")||$("#cardH").textContent!==title;c.scrollTop=0;$("#cardW").textContent=where;$("#cardH").textContent=title;$("#cardB").innerHTML=body;
+function openCard(where,title,body,bind){if(typeof cardStop==="function"){const f=cardStop;cardStop=null;f()}const c=$("#card"),fresh=c.classList.contains("shut")||$("#cardH").textContent!==title;c.scrollTop=0;$("#cardW").textContent=where;$("#cardH").textContent=title;$("#cardB").innerHTML=body;
   /* a card that opens (not one that only refreshes) brings its contents in one after another */if(fresh){c.classList.remove("in");void c.offsetWidth;c.classList.add("in")}
   c.classList.remove("shut");document.body.classList.add("cardopen");if(room)roomFocus(0);if(bind)bind();c.querySelectorAll("form").forEach(f=>f.addEventListener("submit",()=>{const b=f.querySelector("button[type=submit]");if(b&&f.checkValidity()){b.disabled=true;b.style.opacity=.6;setTimeout(()=>{b.disabled=false;b.style.opacity=""},2500)}}));if(state.guest)["nm","vn","wn","hName"].forEach(id=>{const f=document.getElementById(id);if(f){f.value=state.guest;f.readOnly=true}})}
 let cardStop=null;
@@ -231,7 +231,7 @@ function applyGuest(d){const a=state.ans=state.ans||{};voteCount=d.total||voteCo
 const VOTES_N={el:n=>n===1?"1 ψήφος μέχρι τώρα":n+" ψήφοι μέχρι τώρα",en:n=>n===1?"1 vote so far":n+" votes so far",de:n=>n===1?"1 Stimme bisher":n+" Stimmen bisher",ro:n=>n===1?"1 vot până acum":n+(n>0&&(n%100===0||n%100>=20)?" de voturi":" voturi")+" până acum"};
 function liveVotes(id,kind,seed){const paint=n=>{const e=$("#"+id);if(e&&Number.isFinite(+n))e.innerHTML='<i class="ldot"></i>'+(VOTES_N[lang]||VOTES_N.el)(+n)};if(seed)paint(seed);
   const pull=()=>{if(!SHEET||!$("#"+id))return;fetch(SHEET+"?counts=1").then(r=>r.json()).then(d=>{const n=d[kind]!=null?d[kind]:kind==="votes"?d.total:null;if(n==null)return;if(kind==="votes")voteCount=n;paint(n)}).catch(()=>{})};
-  pull();const t=setInterval(()=>{if(!$("#"+id)){clearInterval(t);return}if(!document.hidden)pull()},8000);return pull}
+  pull();const t=setInterval(()=>{if(!$("#"+id)||$("#card").classList.contains("shut")){clearInterval(t);return}if(!document.hidden)pull()},8000);return pull}
 /* nothing is written back for a name before what the sheet holds for it has been read, so a new phone never wipes the progress */
 function syncGuest(){if(!SHEET||!state.guest)return;const g=state.guest;fetch(SHEET+"?name="+encodeURIComponent(g)).then(r=>r.json()).then(d=>{applyGuest(d);sendPlay.from=g}).catch(()=>{})}
 function passBanner(){let b=$("#pass");if(!b){b=document.createElement("div");b.id="pass";document.body.appendChild(b)}b.textContent="✓ "+tx().passed;b.classList.remove("show");void b.offsetWidth;b.classList.add("show")}
@@ -333,7 +333,7 @@ function showSimple(){const x=tx(),n=CONTENT.names[lang];$("#simple").hidden=fal
   <section><h2>${x.simpleStops}</h2><p>${x.simpleNote}</p><ul style="list-style:none;margin-top:8px">${stops}</ul></section>
   ${CONTENT.demo?`<p class="demo">${x.demoNote}</p>`:""}${GL?`<button class="btn ghost" type="button" id="sBack">${x.back}</button>`:""}`;
   $("#sI").addEventListener("click",downloadICS);bindSeat();const b=$("#sBack");if(b)b.addEventListener("click",()=>{$("#simple").hidden=true});
-  $("#simpleB").querySelectorAll("[data-tp]").forEach(bt=>bt.addEventListener("click",()=>{const id=bt.dataset.tp;if(PLACES[id].final&&!agencyOpen()){toast(x.lockedMsg);return}teleport(id)}))}
+  $("#simpleB").querySelectorAll("[data-tp]").forEach(bt=>bt.addEventListener("click",()=>{const id=bt.dataset.tp;if(PLACES[id].final&&!agencyOpen()){toast(tx().lockedMsg);return}teleport(id)}))}
 /* teleport: straight into a building, from anywhere (also from the intro); without 3D the stop's card opens instead */
 function teleport(id){$("#simple").hidden=true;
   if(!GL){document.body.classList.add("play");CARDS[id]();return}
@@ -1335,7 +1335,7 @@ function selfie(o={}){const x=tx(),n=CONTENT.names[lang];goal=null;endChat();if(
       /* a web page cannot write to the gallery itself: on iPhone only the share window can, a plain download would land in Files. Android lists downloaded pictures in the gallery */
       const canFile=()=>file&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}));
       $("#sSave").addEventListener("click",()=>{const k=$("#sOk");if(!isIOS){k.hidden=false;k.textContent=x.saveDroid;return}if(canFile()){if(o.booth){k.hidden=false;k.textContent=x.saveIos}navigator.share({files:[file]}).catch(er=>{if(er&&er.name!=="AbortError"){k.hidden=false;k.textContent=x.saveHold}});return}k.hidden=false;k.textContent=x.saveHold});
-      const stop=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};$("#cardX").addEventListener("click",stop,{once:true});
+      const stop=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};cardStop=stop;
       $("#cam").addEventListener("click",async()=>{const b=$("#cam"),v=$("#sVid");
         if(!stream){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:720,height:720},audio:false});v.srcObject=stream;v.hidden=false;b.textContent=x.camShot}catch(e){$("#camErr").hidden=false;if(o.booth)b.hidden=true}return}
         /* snap: the guest's face in a round frame on the couple's photo */
@@ -1392,7 +1392,7 @@ function goPlaza(){if(room){exitRoom(goPlaza);return}walkTo(0,6.5)}
 /* moments */
 /* "Isaiah, dance": on entering the chapel the priest leads the couple around in a circle while the hymn plays */
 function chapelKoum(r){if(r.koum)return;r.koum=[];[["kp",-1.7,-.6,.9],["ka",1.7,-.6,-.9]].forEach(([k,x,z,y])=>koumbaros(r.scene,k,x,z,y).then(e=>{if(e){r.koum.push(e);if(r.dance)play(e,"walk",.2)}}))}
-function startIsaiah(){const r=room;if(!r||r.id!=="chapel")return;chapelKoum(r);if(!priest){r.wantDance=1;r.shown=1;return}r.wantDance=0;r.dance={t:0};r.shown=1;goal=null;
+function startIsaiah(){const r=room;if(!r||r.id!=="chapel")return;chapelKoum(r);if(!priest){r.wantDance=1;r.shown=1;/* the priest never arrived: the dance is skipped instead of holding the guest in the chapel */setTimeout(()=>{if(!priest&&r.wantDance){r.wantDance=0;r.dance=null}},9000);return}r.wantDance=0;r.dance={t:0};r.shown=1;goal=null;
   document.body.classList.add("isaiah");singHymn();say(tx().isaiah,7000);[P,N,...(r.koum||[])].forEach(e=>{e.lock=999;play(e,"walk",.2)});play(priest,"walk",.2)}
 function updIsaiah(dt){const r=room,d=r&&r.dance;if(!d)return;d.t+=dt;const LAPS=2,SP=.75,a=Math.min(d.t*SP,LAPS*Math.PI*2),C=[0,-1.9],R=1.25;
   [[priest,a+1.1],[P,a],[N,a-.75],...(r.koum||[]).map((e,i)=>[e,a-1.6-i*.8])].forEach(([e,th])=>{if(!e)return;e.pos.set(C[0]+Math.sin(th)*R,0,C[1]+Math.cos(th)*R);e.yaw=Math.atan2(Math.cos(th),-Math.sin(th));e.m.position.copy(e.pos);e.m.rotation.y=e.yaw});
@@ -1480,7 +1480,7 @@ canvas.addEventListener("wheel",e=>{e.preventDefault();camDist=THREE.MathUtils.c
 
 /* ---------- floating labels: doors outside; the task spot and the exit inside ---------- */
 function mkLabel(key,onClick){let el=labelEls[key];if(!el){el=labelEls[key]=document.createElement("button");el.type="button";el.className="lbl";el.addEventListener("click",onClick);$("#labels").appendChild(el)}return el}
-function renderLabels(){const x=tx();ORDER.forEach(id=>{const el=mkLabel(id,()=>{if(PLACES[id].final&&!agencyOpen()){toast(x.lockedMsg);return}goPlace(id)});
+function renderLabels(){const x=tx();ORDER.forEach(id=>{const el=mkLabel(id,()=>{if(PLACES[id].final&&!agencyOpen()){toast(tx().lockedMsg);return}goPlace(id)});
   el.textContent=id==="club"?x.clubName:x.P[id];el.classList.toggle("done",!!state.done[questOf(id)]);el.classList.toggle("todo",!!questOf(id)&&!state.done[questOf(id)]);el.classList.toggle("lock",!!PLACES[id].final&&!agencyOpen())});
   FREE_PLACES.forEach(id=>{const el=mkLabel(id,()=>goPlace(id));el.textContent=id==="arcade"?x.arcadeH:x.wardH;el.classList.add("done")});
   mkLabel("_spot",()=>room&&walkTo(room.spot[0],room.spot[1])).textContent=room?x.spot[room.id]:"";
@@ -1739,7 +1739,7 @@ function quizCard(){const x=tx(),got=state.qa||{},N=x.qz.length;
       B.querySelectorAll(`[data-q="${i}"]`).forEach(c=>c.disabled=true);b.classList.add("pick");done()}))})}
 /* until 2026-11-16 the first wrong answer ended the quiz; those guests get to answer all five, once */
 function quizFix(){if(state.quiz===3&&Object.keys(state.qa||{}).length<5){delete state.quiz;state.qa={};save()}}
-setInterval(()=>{if(!state.quiz&&state.fin&&Date.now()-state.fin>4000&&mode==="play"&&!room&&ORDER.every(k=>state.done[questOf(k)])&&!document.body.classList.contains("cardopen"))quizCard()},1500);
+setInterval(()=>{if((!state.quiz||state.quiz===1)&&state.fin&&Date.now()-state.fin>4000&&mode==="play"&&!room&&ORDER.every(k=>state.done[questOf(k)])&&!document.body.classList.contains("cardopen"))quizCard()},1500);
 /* admin: marks every quest done, finale already seen */
 /* admin and reset open only with the code, once per visit */
 let adminOk=false;function adminGate(run){panel("#list",false);if(adminOk){run();return}const x=tx();openCard("· · ·",x.adminH,`<form id="adf" autocomplete="off"><label class="f"><span>${x.codeLbl}</span><input id="adc" inputmode="numeric" pattern="[0-9]*" maxlength="4" required style="font-size:28px;letter-spacing:.5em;text-align:center"></label><div class="acts"><button class="btn" type="submit">${x.enter}</button></div><p class="ok" id="adE" hidden>${x.adminBad}</p></form>`,()=>$("#adf").addEventListener("submit",e=>{e.preventDefault();const i=$("#adc");if(fnv(i.value.trim())===CONTENT.secret.admin){adminOk=true;closeCard();run()}else{$("#adE").hidden=false;i.value=""}}));cardFn=null}

@@ -69,7 +69,7 @@ const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},se
 $("#who").querySelectorAll("button").forEach(b=>b.onclick=()=>{role=b.dataset.r;$("#who").hidden=true;$("#cf").hidden=false;$("#cfH").textContent=role==="couple"?"Ο κωδικός σας":"Ο κωδικός της planner";$("#err").textContent="";$("#code").value="";$("#code").focus()});
 $("#back").onclick=()=>{$("#cf").hidden=true;$("#who").hidden=false};
 $("#cf").addEventListener("submit",e=>{e.preventDefault();login(role,$("#code").value.trim())});
-$("#out").onclick=()=>{ss.set("bo",null);location.reload()};
+$("#out").onclick=()=>{["bo","plan","door","send"].forEach(k=>ss.set(k,null));location.reload()};
 function login(r,c){$("#err").textContent="Έλεγχος…";fetch(API+"?bo="+encodeURIComponent(c)+"&role="+r).then(x=>x.json()).then(d=>{if(d.denied){$("#err").textContent="Λάθος κωδικός.";ss.set("bo",null);return}ss.set("bo",JSON.stringify([r,c]));D=d;show()}).catch(()=>{$("#err").textContent="Δεν συνδέθηκε, δοκίμασε ξανά."})}
 const ar='<svg viewBox="0 0 16 16"><path d="M5 11L11 5M6 5h5v5"/></svg>';
 function show(){$("#gate").hidden=true;$("#app").classList.add("on");const c=D.role==="couple";$("#hT").innerHTML=(c?"Για εμάς":"Για την event planner")+"<small>Back office · γάμος 20.08.2027</small>";
